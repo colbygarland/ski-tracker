@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Ski Days</title>
-<meta name="claude:search" content="Ski day tracker with one big button. Press it once each ski day: two skiers move down a hill of numbered flags towards a lodge, and a surprise sticker appears. It counts down the days until season passes are paid for, then counts free days. Pink, purple and teal illustrated snow scene; a season pass break-even counter and sticker chart.">
+<meta name="claude:search" content="Ski day tracker with one big button. Press it once each ski day: two skiers move down a hill of numbered flags towards a lodge, and a surprise sticker appears. It counts down the days until season passes are paid for, then counts free days. Pink, purple and teal illustrated snow scene; a season pass break-even counter and sticker chart. Days are kept in the browser on the device.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ski Days">
 <meta name="theme-color" content="#cbb2ff">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <style>
@@ -96,7 +99,13 @@ donut:['Donut','#8fdcd6',`<circle cx="32" cy="33" r="25" fill="#dc9a5b"/><path d
 };
 const skier=(c,p,h)=>`<ellipse cx="0" cy="3" rx="17" ry="3" fill="#b9a0dc" opacity=".6"/><path d="M-17 1H14Q19 1 20-3" stroke="#3b1560" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-4-17L5-9L-1 0" stroke="${p}" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M3-24L12-19L6-1" stroke="#3b1560" stroke-width="1.6" fill="none"/><path d="M-5-17L2-29" stroke="${c}" stroke-width="12" stroke-linecap="round"/><path d="M1-26L11-19" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="6" cy="-40" r="7.5" fill="#f3c19c"/><path d="M-2-39A8.5 8.5 0 0 1 14-43L6-41Z" fill="${h}" stroke="${h}" stroke-width="2" stroke-linejoin="round"/><path d="M6-41h8" stroke="#3b1560" stroke-width="4" stroke-linecap="round"/>`;
 const track=$('track'), LEN=track.getTotalLength(), START=34, at=n=>START+(LEN-START)*Math.min(n,GOAL)/GOAL;
-let days=[], shown=0, today='', loaded=false, busy=false, db=null, fresh='', held='', raf=0;
+let days=[], shown=0, today='', loaded=false, fresh='', held='', raf=0;
+
+// Days live in this browser's localStorage as {"YYYY-MM-DD": "sticker"}.
+const STORE='ski-days', FIRST={'2026-12-27':'bunny'}; // FIRST fills a new, empty store
+const read=()=>{const t=localStorage.getItem(STORE),o=t===null?FIRST:JSON.parse(t);
+  return Object.keys(o).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().map(k=>({id:k,sticker:String(o[k])}))};
+const save=list=>{localStorage.setItem(STORE,JSON.stringify(Object.fromEntries(list.map(d=>[d.id,d.sticker]))));days=list};
 
 const key=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const nice=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-CA',{month:'short',day:'numeric'})};
@@ -128,8 +137,8 @@ function draw(){
   h.textContent=left>0?`${left} more ski ${left===1?'day':'days'}`:left===0?'We did it!':`${-left} free ski ${left===-1?'day':'days'}!`;
   s.textContent=left>0?'until our passes are paid for':left===0?'Our passes are paid for. Every day now is free!':'Our passes are all paid for';
   h.append(s);
-  $('go').disabled=busy||inToday;
-  $('go').textContent=busy?'Saving…':inToday?`Day ${days.findIndex(d=>d.id===today)+1} is done!`:'We skied today!';
+  $('go').disabled=inToday;
+  $('go').textContent=inToday?`Day ${days.findIndex(d=>d.id===today)+1} is done!`:'We skied today!';
   let f='';for(let i=1;i<GOAL;i++){const p=track.getPointAtLength(at(i)),on=i<=n;f+=`<g transform="translate(${p.x} ${p.y-9})"><path d="M0 0V-25" stroke="#3b1560" stroke-width="2" stroke-linecap="round"/><path d="M0-26H19L15-19L19-12H0Z" fill="${on?'#0b7f7a':'#cf1870'}"/><text x="8" y="-15" fill="#fff">${i}</text></g>`}
   $('flags').innerHTML=f;
   slide(n);
@@ -142,17 +151,18 @@ const surprise=()=>{ // no repeats until every sticker has been used
   const all=Object.keys(ART),c=all.map(k=>days.filter(d=>d.sticker===k).length),m=Math.min(...c),p=all.filter((k,i)=>c[i]===m);
   return p[Math.floor(Math.random()*p.length)];
 };
-$('go').addEventListener('click',async()=>{
-  const k=key();if(!loaded||busy||days.some(d=>d.id===k))return draw();
-  busy=true;say('');draw();
+$('go').addEventListener('click',()=>{
+  if(!loaded)return;
+  const k=key();
   try{
-    const ref=db.doc('days/'+k),old=await ref.get();let sticker;
-    if(old.exists)sticker=old.data().sticker;else{sticker=surprise();await ref.set({sticker})}
-    fresh=k;
-    if(!days.some(d=>d.id===k))days=[...days,{id:k,sticker}].sort((a,b)=>a.id<b.id?-1:1);
-    busy=false;draw();if(days.length===GOAL)setTimeout(party,1300);
-    setTimeout(()=>{fresh=''},2200);
-  }catch(e){busy=false;draw();say('That didn’t save. Check your signal and press again.')}
+    days=read();
+    if(days.some(d=>d.id===k))return draw();
+    save([...days,{id:k,sticker:surprise()}].sort((a,b)=>a.id<b.id?-1:1));
+  }catch(e){return say('That didn’t save. This browser may be in private mode or out of space.')}
+  say('');fresh=k;draw();
+  if(days.length===GOAL)setTimeout(party,1300);
+  setTimeout(()=>{fresh=''},2200);
+  navigator.storage?.persist?.().catch(()=>{}); // ask the browser to keep the days
 });
 
 // Hidden undo: hold a sticker (or press Delete on it).
@@ -163,28 +173,22 @@ for(const t of['pointerup','pointercancel','pointerleave'])$('book').addEventLis
 $('book').addEventListener('contextmenu',e=>e.preventDefault());
 $('book').addEventListener('keydown',e=>{const s=e.target.closest('.st');if(s&&(e.key==='Delete'||e.key==='Backspace'))ask(s.dataset.k)});
 $('keep').addEventListener('click',()=>$('ask').close());
-$('undo').addEventListener('click',async()=>{
+$('undo').addEventListener('click',()=>{
   $('ask').close();const k=held;
-  try{await db.doc('days/'+k).delete();days=days.filter(d=>d.id!==k);say('');draw()}catch(e){say('That didn’t save. Hold the sticker to try again.')}
+  try{save(read().filter(d=>d.id!==k));say('');draw()}catch(e){say('That didn’t save. Hold the sticker to try again.')}
 });
 
 // A page left open overnight wakes up ready for the new day.
-const wake=()=>{if(loaded&&!busy&&today!==key())draw()};
+const wake=()=>{if(loaded&&today!==key())draw()};
 document.addEventListener('visibilitychange',wake);setInterval(wake,30000);
 
 place(0);
-const fail=t=>{if(loaded)return;$('count').lastChild.textContent=t;$('go').textContent='Not ready yet'};
-(async()=>{
-  const slow=setTimeout(()=>fail('This is taking a while. Check your signal.'),10000);
-  db=window.claude?.use?await window.claude.use('db'):null;
-  if(!db){clearTimeout(slow);return fail('Sign in to Claude to see your ski days.')}
-  db.collection('days').onSnapshot(s=>{
-    if(!loaded&&s.metadata?.fromCache&&!s.docs.length)return;
-    clearTimeout(slow);
-    days=s.docs.filter(d=>/^\d{4}-\d\d-\d\d$/.test(d.id)).map(d=>({id:d.id,sticker:String(d.data().sticker)})).sort((a,b)=>a.id<b.id?-1:1);
-    loaded=true;if(!busy)draw();
-  },()=>{clearTimeout(slow);fail('The ski days didn’t load. Close this and open it again.')});
-})().catch(()=>fail('The ski days didn’t load. Close this and open it again.'));
+const load=()=>{
+  try{days=read();loaded=true;draw()}
+  catch(e){$('count').lastChild.textContent='This browser can’t read its saved days.';$('go').textContent='Not ready yet'}
+};
+addEventListener('storage',e=>{if(e.key===STORE||e.key===null)load()});
+load();
 }
 </script>
 </body></html>
