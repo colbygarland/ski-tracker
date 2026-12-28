@@ -7,8 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ski Days">
 <meta name="theme-color" content="#cbb2ff">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
+@font-face{font-family:"Baloo 2";font-weight:600;font-display:swap;src:url(fonts/baloo-2-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format("woff2")}
 :root{color-scheme:light;--snow:#fff4fa;--ink:#3b1560;--pink:#cf1870;--teal:#0b7f7a;--lilac:#d9c6ff;--sky:#cbb2ff}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;overscroll-behavior:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
@@ -189,6 +193,9 @@ const load=()=>{
 };
 addEventListener('storage',e=>{if(e.key===STORE||e.key===null)load()});
 load();
+
+// Opens with no signal once it has loaded online.
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body></html>

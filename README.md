@@ -4,7 +4,7 @@ A one-button ski day tracker for a phone. Press "We skied today!" on each ski da
 
 ## How it works
 
-- Everything is in `index.html`: no build step and nothing to install.
+- The app is in `index.html`: no build step and nothing to install.
 - Each day counts once.
 - Hold a sticker for about a second to take that day back.
 - Stickers don't repeat until all 14 have been used.
@@ -21,6 +21,21 @@ const PASSES=725, PER_DAY=48+34, GOAL=Math.ceil(PASSES/PER_DAY);
 
 ## Where the days are saved
 
-The page saves through `window.claude.use('db')`, which exists only when the page runs as a Claude artifact. Each day is one document, `days/YYYY-MM-DD`, that holds the sticker's name.
+The page keeps the days in the browser's `localStorage`, under the key `ski-days`, as `{"2026-12-27": "bunny"}`. There is no account and no server. A new browser starts with the days in `FIRST`, near the top of the script.
 
-Opened anywhere else, such as GitHub Pages or a local file, the page shows the hill but can't load or save days. To host it elsewhere, replace the `db` calls with another store, such as `localStorage`.
+The days stay in that one browser on that one phone. Clearing its data erases them. On an iPhone, add the page to the home screen and use it from there: Safari can erase a site's saved data after 7 days of use without a visit to the site. Home screen apps are exempt.
+
+## Host it
+
+It is a static site on Vercel: framework preset Other, no build command, root directory `./`. Each push to `main` deploys it.
+
+Install it from the production address, not a preview one. Each address keeps its own saved days.
+
+## Install it on a phone
+
+- **iPhone:** open the page in Safari, tap Share, then Add to Home Screen.
+- **Android:** open the page in Chrome, open the menu, then tap Install app or Add to Home screen.
+
+After one visit online, `sw.js` keeps a copy on the phone, so the app opens with no signal. When you change an icon or a font, also change `CACHE` in `sw.js`.
+
+The font is Baloo 2, under the licence in `fonts/LICENSE`.
