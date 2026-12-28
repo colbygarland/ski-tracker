@@ -1,6 +1,6 @@
 # Ski Days
 
-A one-button ski day tracker for a phone. Press "We skied today!" on each ski day. Two skiers move down the hill, a surprise sticker appears, and the count shows how many more days pay off the season passes. After that, it counts free days.
+A one-button ski day tracker for a phone. Press "We skiied today!" on each ski day. Two skiers move down the hill, a surprise sticker appears, and the count shows how many more days pay off the season passes. After that, it counts free days.
 
 ## How it works
 
@@ -21,9 +21,15 @@ const PASSES=725, PER_DAY=48+34, GOAL=Math.ceil(PASSES/PER_DAY);
 
 ## Where the days are saved
 
-The page keeps the days in the browser's `localStorage`, under the key `ski-days`, as `{"2026-12-27": "bunny"}`. There is no account and no server. A new browser starts with the days in `FIRST`, near the top of the script.
+The page keeps the days in the browser's `localStorage`, under the key `ski-days`, as `{"2026-12-27": {"s": "bunny", "w": {…}}}`: the sticker and the weather. A day with no weather yet is just the sticker name. There is no account and no server. A new browser starts with the days in `FIRST`, near the top of the script.
 
 The days stay in that one browser on that one phone. Clearing its data erases them. On an iPhone, add the page to the home screen and use it from there: Safari can erase a site's saved data after 7 days of use without a visit to the site. Home screen apps are exempt.
+
+## Weather
+
+Each day records the high, the low, the new snow and the sky at the hill, from [Open-Meteo](https://open-meteo.com/). It is free for non-commercial use and needs no key. To use another hill, change `HILL` in the script.
+
+With no signal, the day still saves, and its weather fills in the next time the app opens online. The numbers update once more after the day ends. Days more than about 12 weeks old don't fill in.
 
 ## Host it
 
