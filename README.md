@@ -1,6 +1,6 @@
 # Ski Days
 
-A one-button ski day tracker for a phone. Press "We skiied today!" on each ski day. Two skiers move down the hill, a surprise sticker appears, and the count shows how many more days pay off the season passes. After that, it counts free days.
+A one-button ski day tracker for a phone. Press "We skiied today!" on each ski day. Two skiers move down the hill, a surprise sticker appears, and the count shows how many more days pay off the season passes. That is the chalet on the map. After that, the trail runs on and the app counts free days towards last season's total, then new records.
 
 ## How it works
 
@@ -14,10 +14,12 @@ A one-button ski day tracker for a phone. Press "We skiied today!" on each ski d
 Edit this line near the top of the script:
 
 ```js
-const PASSES=725, PER_DAY=48+34, GOAL=Math.ceil(PASSES/PER_DAY);
+const PASSES=725, PER_DAY=48+34, GOAL=Math.ceil(PASSES/PER_DAY), LAST=20;
 ```
 
-`PASSES` is the total cost of the passes. `PER_DAY` is what day tickets would cost for everyone who skis. The hill is drawn for about 9 flags, so a much larger goal will crowd it.
+`PASSES` is the total cost of the passes. `PER_DAY` is what day tickets would cost for everyone who skis. `LAST` is last season's ski days, and must be more than the days needed to pay off the passes. The hill is drawn for about 9 flags above the chalet and 11 below, so much larger numbers will crowd it.
+
+Tap the hill to peek at the trail ahead.
 
 ## Where the days are saved
 

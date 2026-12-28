@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Ski Days</title>
-<meta name="claude:search" content="Ski day tracker with one big button. Press it once each ski day: two skiers move down a hill of numbered flags towards a lodge, and a surprise sticker appears. It counts down the days until season passes are paid for, then counts free days. Pink, purple and teal illustrated snow scene; a season pass break-even counter and sticker chart. Clouds drift, snow sometimes falls, and each day records the weather at the ski hill. Days are kept in the browser on the device.">
+<meta name="claude:search" content="Ski day tracker with one big button. Press it once each ski day: two skiers move down a hill of numbered flags towards a lodge, and a surprise sticker appears. It counts down the days until season passes are paid for, then the trail runs on past the lodge and it counts free days towards last season's total. Pink, purple and teal illustrated snow scene; a season pass break-even counter and sticker chart. Clouds drift, snow sometimes falls, and each day records the weather at the ski hill. Days are kept in the browser on the device.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,7 +33,7 @@ main{max-width:480px;margin-inline:auto}
 .scene text{font:800 11px "Baloo 2",sans-serif;text-anchor:middle}
 </style>
 <main>
-<div class="scene"><div id="snow" aria-hidden="true"></div><svg viewBox="0 34 400 332" role="img" aria-labelledby="count">
+<div class="scene" id="scene"><div id="snow" aria-hidden="true"></div><svg id="map" viewBox="0 34 400 332" role="img" aria-labelledby="count">
 <defs>
 <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbb2ff"/><stop offset="1" stop-color="#ffd0e4"/></linearGradient>
 <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff4fa"/></linearGradient>
@@ -47,11 +47,13 @@ main{max-width:480px;margin-inline:auto}
 <path d="M170 85L240 170V260H190Q200 160 163 118L176 105L190 109Z" fill="#9a78e0" opacity=".55"/>
 <path d="M0 205C70 190 130 170 190 125C230 95 262 72 292 74C330 77 350 120 400 132V390H0Z" fill="url(#hl)"/>
 <path d="M292 74C330 77 350 120 400 132V215C370 170 330 160 318 120C312 98 304 84 292 74Z" fill="#eadcff"/>
+<rect id="ground" y="388" width="400" height="800" fill="#fff4fa"/>
 <path d="M0 262C60 240 110 262 150 280S80 330 0 322Z" fill="#f3e6ff"/>
 <use href="#tree" x="374" y="186"/><use href="#tree" x="352" y="226"/><use href="#tree" x="388" y="250"/>
 <use href="#tree" x="26" y="224"/><use href="#tree" x="56" y="238"/><use href="#tree" x="196" y="236"/>
 <use href="#tree" x="372" y="352"/><use href="#tree" x="34" y="286"/><use href="#tree" x="228" y="150"/>
-<path id="track" d="M290 88C336 134 336 166 250 178S78 190 120 232S338 236 326 288S200 342 104 352" fill="none" stroke="#cfe9f0" stroke-width="13" stroke-linecap="round"/>
+<g id="low"></g>
+<path id="track" fill="none" stroke="#cfe9f0" stroke-width="13" stroke-linecap="round" d=""/>
 <path id="done" fill="none" stroke="#5cc9c2" stroke-width="5" stroke-linecap="round" d=""/>
 <g transform="translate(58 356)"><ellipse cx="6" cy="3" rx="52" ry="6" fill="#e3d0f5"/><path d="M-34-36H34V2H-34Z" fill="#a5488f"/><path d="M12-36H34V2H12Z" fill="#863474"/><path d="M-9-22H9V2H-9Z" fill="#3b1560"/><path d="M-28-26h13v13h-13zM17-26h12v13h-12z" fill="#ffe39a"/><path d="M18-66h9v22h-9z" fill="#6b3a86"/><path d="M-44-33L0-66L44-33Q38-29 32-34L0-57L-32-34Q-38-29-44-33Z" fill="#fff"/><path d="M0-57L32-34H-32Z" fill="#c76bb0"/></g>
 <g id="flags"></g><g id="big"></g><g id="small"></g>
@@ -70,6 +72,7 @@ h1 small{display:block;font-size:19px;font-weight:600;line-height:1.2;margin-top
 .st,.gap{width:56px;height:56px;border-radius:50%;margin:0 auto 2px;display:grid;place-items:center}
 .gap{border:3px dashed #b594e6;font-weight:800;font-size:22px;color:#6b3fa8}
 .st{border:4px solid #fff;box-shadow:0 2px 6px #3b156055;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.st.free{border-color:#ffc93c}
 .st svg{width:44px;height:44px;pointer-events:none}
 .new{animation:pop .7s cubic-bezier(.3,1.7,.5,1) 1.2s both}@keyframes pop{from{transform:scale(0) rotate(-50deg)}}
 #book .wx{display:flex;justify-content:center;align-items:center;gap:3px;font-size:14px}.wx:empty{display:none!important}
@@ -97,7 +100,7 @@ dialog button{font:800 17px "Baloo 2",sans-serif;min-height:48px;width:100%;bord
 <script>
 {
 // The numbers: change these for a new season.
-const PASSES=725, PER_DAY=48+34, GOAL=Math.ceil(PASSES/PER_DAY);
+const PASSES=725, PER_DAY=48+34, GOAL=Math.ceil(PASSES/PER_DAY), LAST=20; // LAST: ski days last season
 const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const eyes=(a,b,y)=>`<circle cx="${a}" cy="${y}" r="2.6" fill="#2b1040"/><circle cx="${b}" cy="${y}" r="2.6" fill="#2b1040"/>`;
 // id: [name, background, drawing on a 64 by 64 grid]
@@ -118,7 +121,28 @@ waffle:['Waffle','#ffc2dc',`<rect x="9" y="9" width="46" height="46" rx="10" fil
 donut:['Donut','#8fdcd6',`<circle cx="32" cy="33" r="25" fill="#dc9a5b"/><path d="M32 10a22 22 0 0 1 21 26q-5 7-10 3q-5 10-12 5q-8 7-12 0q-7 2-9-7A22 22 0 0 1 32 10Z" fill="#ff7fb4"/><circle cx="32" cy="31" r="8" fill="#8fdcd6"/><path d="M19 23l4 3M42 19l-3 4M46 30l-5 1M20 35l4-2M31 15v5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`]
 };
 const skier=(c,p,h)=>`<ellipse cx="0" cy="3" rx="17" ry="3" fill="#b9a0dc" opacity=".6"/><path d="M-17 1H14Q19 1 20-3" stroke="#3b1560" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-4-17L5-9L-1 0" stroke="${p}" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M3-24L12-19L6-1" stroke="#3b1560" stroke-width="1.6" fill="none"/><path d="M-5-17L2-29" stroke="${c}" stroke-width="12" stroke-linecap="round"/><path d="M1-26L11-19" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="6" cy="-40" r="7.5" fill="#f3c19c"/><path d="M-2-39A8.5 8.5 0 0 1 14-43L6-41Z" fill="${h}" stroke="${h}" stroke-width="2" stroke-linejoin="round"/><path d="M6-41h8" stroke="#3b1560" stroke-width="4" stroke-linecap="round"/>`;
-const track=$('track'), LEN=track.getTotalLength(), START=34, at=n=>START+(LEN-START)*Math.min(n,GOAL)/GOAL;
+// The trail: a run down to the chalet at GOAL, then stretches of STEP days that go on for ever.
+// The first stretch ends at LAST, under the banner.
+const TOP='M290 88C336 134 336 166 250 178S78 190 120 232S338 236 326 288S200 342 104 352';
+const STEP=LAST-GOAL, DROP=332, bend=y=>`C72 ${y+4} 36 ${y+14} 40 ${y+36}S110 ${y+64} 170 ${y+66}S330 ${y+74} 330 ${y+118}S90 ${y+140} 80 ${y+190}S320 ${y+205} 316 ${y+258}S160 ${y+318} 104 ${y+332}`;
+const track=$('track'), size=d=>{track.setAttribute('d',d);return track.getTotalLength()};
+const START=34, L1=size(TOP), L2=size('M104 0'+bend(0));
+const at=n=>n<=GOAL?START+(L1-START)*n/GOAL:L1+L2*(n-GOAL)/STEP;
+const tree=(x,y)=>`<use href="#tree" x="${x}" y="${y}"/>`;
+const POND='<ellipse cx="206" cy="97" rx="56" ry="13" fill="#a9dfe6"/><ellipse cx="206" cy="95" rx="50" ry="10" fill="#cdf1f3"/><path d="M178 93q14-5 26 0M208 99q12-4 22 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>';
+const SNOWMAN='<g transform="translate(160 283)"><ellipse cx="4" cy="1" rx="19" ry="4" fill="#e3d0f5"/><g fill="#fff" stroke="#c9b2f0" stroke-width="1.5"><circle cy="-11" r="13"/><circle cy="-32" r="9"/></g><path d="M-9-25H9" stroke="#ec3f8c" stroke-width="4" stroke-linecap="round"/><path d="M6-24l3 10" stroke="#ec3f8c" stroke-width="4" stroke-linecap="round"/><path d="M-10-40H10M-6-41V-52H6V-41Z" stroke="#3b1560" stroke-width="2.5" fill="#3b1560" stroke-linecap="round"/><path d="M1-32l9 2-9 2z" fill="#f2844b"/><circle cx="-3" cy="-35" r="1.4" fill="#3b1560"/><circle cx="4" cy="-35" r="1.4" fill="#3b1560"/></g>';
+const IGLOO='<g transform="translate(182 262)"><ellipse cx="4" cy="1" rx="36" ry="5" fill="#e3d0f5"/><path d="M-30 0A30 30 0 0 1 30 0Z" fill="#dff3f8" stroke="#9fd3de" stroke-width="2"/><path d="M-27-12H27M-18-23H18M-10-23V-12M8-30V-23M14-12V0M-20-12V0" stroke="#9fd3de" stroke-width="2"/><path d="M-9 0V-6A9 9 0 0 1 9-6V0Z" fill="#3b1560"/></g>';
+const stretch=k=>`<g transform="translate(0 ${352+DROP*k})"><path d="M400 6C330 -6 250 30 190 44S330 60 400 52Z" fill="#f3e6ff"/><path d="M0 210C60 196 120 214 150 232S70 286 0 274Z" fill="#f3e6ff"/>${k%2?tree(196,108)+tree(232,116)+IGLOO:POND+SNOWMAN}${tree(214,34)+tree(262,24)+tree(300,40)+tree(376,72)+tree(388,150)+tree(24,120)+tree(50,152)+tree(20,196)+tree(366,212)+tree(388,256)+tree(34,268)+tree(72,254)+tree(330,322)+tree(372,310)}</g>`;
+const banner=()=>`<g transform="translate(104 ${352+DROP})"><path d="M-30 4V-62M30 0V-62" stroke="#3b1560" stroke-width="4" stroke-linecap="round"/><path d="M-36-80H36V-54H-36Z" fill="#ffc93c"/><path d="M-36-54H36V-49H-36Z" fill="#e0a010"/><text y="-60" fill="#3b1560" style="font-size:19px">${LAST} days</text></g>`;
+let reach=0;
+const lay=n=>{ // always draws one stretch more than the skiers need
+  const k=Math.max(0,Math.floor((n-GOAL)/STEP))+2;if(k===reach)return;reach=k;
+  let d=TOP,g='';for(let i=0;i<k;i++){d+=bend(352+DROP*i);g+=stretch(i)}
+  track.setAttribute('d',d);$('done').setAttribute('d',d);$('low').innerHTML=g+banner();$('ground').setAttribute('height',DROP*(k+1));
+};
+const view=n=>n<=GOAL?34:Math.max(34,track.getPointAtLength(at(n)).y-205);
+let cam=34,peek=0;
+const look=y=>{cam=y;$('map').setAttribute('viewBox',`0 ${y.toFixed(1)} 400 332`)};
 let days=[], shown=0, today='', loaded=false, fresh='', held='', raf=0;
 
 // Days live in this browser's localStorage. A day is a sticker name, or a sticker and its weather:
@@ -132,7 +156,7 @@ const save=list=>{localStorage.setItem(STORE,JSON.stringify(Object.fromEntries(l
 const key=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const nice=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-CA',{month:'short',day:'numeric'})};
 const put=(id,html,l,s)=>{
-  const p=track.getPointAtLength(l),a=track.getPointAtLength(Math.max(0,l-3)),b=track.getPointAtLength(Math.min(LEN,l+3));
+  const p=track.getPointAtLength(l),a=track.getPointAtLength(Math.max(0,l-3)),b=track.getPointAtLength(l+3);
   const f=b.x<a.x?-1:1, r=Math.max(-24,Math.min(24,Math.atan2(b.y-a.y,Math.abs(b.x-a.x))*57.3));
   if(!$(id).innerHTML)$(id).innerHTML=html;
   $(id).setAttribute('transform',`translate(${p.x} ${p.y}) scale(${f*s} ${s}) rotate(${r})`);
@@ -141,15 +165,20 @@ const place=n=>{
   const l=at(n);
   put('big',skier('#7a3fd0','#3f2a78','#14a39b'),l-32,.95);
   put('small',skier('#ec3f8c','#0b7f7a','#8a4fe0'),l,.72);
-  let d='';for(let i=0;i<=l;i+=5){const p=track.getPointAtLength(i);d+=(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)}
-  $('done').setAttribute('d',d);
+  $('done').setAttribute('stroke-dasharray',`${l} 99999`);
 };
-const slide=to=>{
-  cancelAnimationFrame(raf);const from=shown;shown=to;
-  if(calm||from===to)return place(to);
-  const t0=performance.now(),step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/1500)),e=k*k*(3-2*k);place(from+(to-from)*e);if(k<1)raf=requestAnimationFrame(step)};
+const slide=(to,y=view(to),ms=1500)=>{
+  cancelAnimationFrame(raf);const from=shown,c=cam;shown=to;
+  if(calm||(from===to&&c===y)){place(to);return look(y)}
+  const t0=performance.now(),step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms)),e=k*k*(3-2*k);if(from!==to||!k)place(from+(to-from)*e);look(c+(y-c)*e);if(k<1)raf=requestAnimationFrame(step)};
   raf=requestAnimationFrame(step);
 };
+// Tap the hill to peek at the trail ahead.
+$('scene').addEventListener('click',()=>{
+  if(!loaded)return;clearTimeout(peek);
+  const home=view(shown);if(cam>home+5)return slide(shown);
+  slide(shown,home+(shown<GOAL?332:240),1200);peek=setTimeout(()=>slide(shown),5000);
+});
 const party=()=>{if(!calm)for(let i=0;i<50;i++){const e=document.createElement('i');e.className='fl';e.style.cssText=`left:${Math.random()*100}%;background:${['#ec3f8c','#8a4fe0','#14a39b','#ffd45e'][i%4]};animation-delay:${Math.random()*1.6}s`;document.body.append(e);setTimeout(()=>e.remove(),5000)}};
 
 // Weather at the hill, from Open-Meteo. No key or location prompt needed.
@@ -211,16 +240,22 @@ function draw(){
   today=key();
   const n=days.length,left=GOAL-n,inToday=days.some(d=>d.id===today);
   const h=$('count'),s=document.createElement('small');
-  h.textContent=left>0?`${left} more ski ${left===1?'day':'days'}`:left===0?'We did it!':`${-left} free ski ${left===-1?'day':'days'}!`;
-  s.textContent=left>0?'until our passes are paid for':left===0?'Our passes are paid for. Every day now is free!':'Our passes are all paid for';
+  const many=(c,w)=>`${c} ${w} ${c===1?'day':'days'}`;
+  [h.textContent,s.textContent]=
+    left>0?[many(left,'more ski'),'until our passes are paid for']:
+    left===0?['We did it!','Our passes are paid for. Every day now is free!']:
+    n<LAST?[many(-left,'free ski')+'!',`${many(LAST-n,'more')} to tie last year`]:
+    n===LAST?['We tied last year!','One more day is a new record']:
+    [`${n} ski days!`,`A new record! Last year we did ${LAST}.`];
   h.append(s);
   $('go').disabled=inToday;
   $('go').textContent=inToday?`Day ${days.findIndex(d=>d.id===today)+1} is done!`:'We skiied today!';
-  let f='';for(let i=1;i<GOAL;i++){const p=track.getPointAtLength(at(i)),on=i<=n;f+=`<g transform="translate(${p.x} ${p.y-9})"><path d="M0 0V-25" stroke="#3b1560" stroke-width="2" stroke-linecap="round"/><path d="M0-26H19L15-19L19-12H0Z" fill="${on?'#0b7f7a':'#cf1870'}"/><text x="8" y="-15" fill="#fff">${i}</text></g>`}
+  lay(n);
+  let f='';for(let i=1;i<=GOAL+STEP*reach;i++){if(i===GOAL||i===LAST)continue;const p=track.getPointAtLength(at(i)),on=i<=n;f+=`<g transform="translate(${p.x} ${p.y-9})"><path d="M0 0V-25" stroke="#3b1560" stroke-width="2" stroke-linecap="round"/><path d="M0-26H19L15-19L19-12H0Z" fill="${on?'#0b7f7a':'#cf1870'}"/><text x="8" y="-15" fill="#fff">${i}</text></g>`}
   $('flags').innerHTML=f;
-  slide(n);
-  let b='';for(let i=0;i<Math.max(GOAL,n);i++){const d=days[i],a=d&&(ART[d.sticker]||ART.peak);
-    b+=d?`<li><div class="st${d.id===fresh?' new':''}" tabindex="0" role="img" data-k="${d.id}" aria-label="Day ${i+1}, ${nice(d.id)}: ${a[0]}" style="background:${a[1]}"><svg viewBox="0 0 64 64">${a[2]}</svg></div>${i>=GOAL?'Free! ':''}${nice(d.id)}<span class="wx"></span></li>`:`<li><div class="gap">${i+1}</div></li>`}
+  clearTimeout(peek);slide(n);
+  let b='';for(let i=0;i<Math.max(n<GOAL?GOAL:LAST,n);i++){const d=days[i],a=d&&(ART[d.sticker]||ART.peak);
+    b+=d?`<li><div class="st${i>=GOAL?' free':''}${d.id===fresh?' new':''}" tabindex="0" role="img" data-k="${d.id}" aria-label="Day ${i+1}, ${nice(d.id)}: ${a[0]}${i>=GOAL?', free day':''}" style="background:${a[1]}"><svg viewBox="0 0 64 64">${a[2]}</svg></div>${nice(d.id)}<span class="wx"></span></li>`:`<li><div class="gap">${i+1}</div></li>`}
   $('book').innerHTML=b;
   facts();
 }
@@ -238,7 +273,7 @@ $('go').addEventListener('click',()=>{
     save([...days,{id:k,sticker:surprise()}].sort((a,b)=>a.id<b.id?-1:1));
   }catch(e){return say('That didn’t save. This browser may be in private mode or out of space.')}
   say('');fresh=k;draw();
-  if(days.length===GOAL)setTimeout(party,1300);
+  if(days.length===GOAL||days.length===LAST+1)setTimeout(party,1300);
   setTimeout(()=>{fresh=''},2200);
   navigator.storage?.persist?.().catch(()=>{}); // ask the browser to keep the days
   weather(k);
@@ -262,7 +297,7 @@ const wake=()=>{if(loaded&&today!==key())draw()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();weather()}});setInterval(wake,30000);
 addEventListener('online',()=>weather());
 
-place(0);
+lay(0);place(0);
 const load=()=>{
   try{days=read();loaded=true;draw()}
   catch(e){$('count').lastChild.textContent='This browser can’t read its saved days.';$('go').textContent='Not ready yet'}
