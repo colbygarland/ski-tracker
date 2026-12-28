@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ski Days</title>
+<meta name="claude:search" content="Ski day tracker with one big button. Press it once each ski day: two skiers move down a hill of numbered flags towards a lodge, and a surprise sticker appears. It counts down the days until season passes are paid for, then counts free days. Pink, purple and teal illustrated snow scene; a season pass break-even counter and sticker chart.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#cbb2ff">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--snow:#fff4fa;--ink:#3b1560;--pink:#cf1870;--teal:#0b7f7a;--lilac:#d9c6ff;--sky:#cbb2ff}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;overscroll-behavior:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--snow);color:var(--ink);font:600 17px/1.4 "Baloo 2","Trebuchet MS",sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:480px;margin-inline:auto}
+.scene svg{display:block;width:100%;height:auto}
+.scene text{font:800 11px "Baloo 2",sans-serif;text-anchor:middle}
+</style>
+<main>
+<div class="scene"><svg viewBox="0 34 400 332" role="img" aria-labelledby="count">
+<defs>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbb2ff"/><stop offset="1" stop-color="#ffd0e4"/></linearGradient>
+<linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff4fa"/></linearGradient>
+<g id="tree"><ellipse cx="6" cy="1" rx="15" ry="3" fill="#e3d0f5"/><path d="M-2-6h4v7h-4z" fill="#6b3a86"/><path d="M0-42C5-32 9-27 12-24L7-24C11-16 14-10 18-6Q0-1-18-6C-14-10-11-16-7-24L-12-24C-9-27-5-32 0-42Z" fill="#14a39b"/><path d="M0-42C5-32 9-27 12-24L7-24C11-16 14-10 18-6Q10-3 2-3Z" fill="#0b7f7a"/><path d="M0-42C-5-32-9-27-12-24Q-5-26-1-30Q1-34 0-42Z" fill="#fff"/></g>
+</defs>
+<rect width="400" height="260" fill="url(#sk)"/>
+<circle cx="86" cy="66" r="30" fill="#fff0c9"/>
+<path d="M0 170L52 104Q60 96 68 105L104 146L150 84Q160 74 170 85L240 170V260H0Z" fill="#b597f0"/>
+<path d="M52 104Q60 96 68 105L82 121L70 118L60 127L50 116L38 122ZM150 84Q160 74 170 85L190 109L176 105L163 118L150 105L132 109Z" fill="#fff"/>
+<path d="M170 85L240 170V260H190Q200 160 163 118L176 105L190 109Z" fill="#9a78e0" opacity=".55"/>
+<g fill="#fff" opacity=".85"><path d="M20 44q4-12 16-9q8-13 21-3q13-2 13 12z"/><path d="M190 48q4-12 16-9q8-13 21-3q13-2 13 12z"/></g>
+<path d="M0 205C70 190 130 170 190 125C230 95 262 72 292 74C330 77 350 120 400 132V390H0Z" fill="url(#hl)"/>
+<path d="M292 74C330 77 350 120 400 132V215C370 170 330 160 318 120C312 98 304 84 292 74Z" fill="#eadcff"/>
+<path d="M0 262C60 240 110 262 150 280S80 330 0 322Z" fill="#f3e6ff"/>
+<use href="#tree" x="374" y="186"/><use href="#tree" x="352" y="226"/><use href="#tree" x="388" y="250"/>
+<use href="#tree" x="26" y="224"/><use href="#tree" x="56" y="238"/><use href="#tree" x="196" y="236"/>
+<use href="#tree" x="372" y="352"/><use href="#tree" x="34" y="286"/><use href="#tree" x="228" y="150"/>
+<path id="track" d="M290 88C336 134 336 166 250 178S78 190 120 232S338 236 326 288S200 342 104 352" fill="none" stroke="#cfe9f0" stroke-width="13" stroke-linecap="round"/>
+<path id="done" fill="none" stroke="#5cc9c2" stroke-width="5" stroke-linecap="round" d=""/>
+<g transform="translate(58 356)"><ellipse cx="6" cy="3" rx="52" ry="6" fill="#e3d0f5"/><path d="M-34-36H34V2H-34Z" fill="#a5488f"/><path d="M12-36H34V2H12Z" fill="#863474"/><path d="M-9-22H9V2H-9Z" fill="#3b1560"/><path d="M-28-26h13v13h-13zM17-26h12v13h-12z" fill="#ffe39a"/><path d="M18-66h9v22h-9z" fill="#6b3a86"/><path d="M-44-33L0-66L44-33Q38-29 32-34L0-57L-32-34Q-38-29-44-33Z" fill="#fff"/><path d="M0-57L32-34H-32Z" fill="#c76bb0"/></g>
+<g id="flags"></g><g id="big"></g><g id="small"></g>
+</svg></div>
+<style>
+.panel{padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+h1{font-weight:800;font-size:clamp(32px,9.4vw,44px);line-height:1;margin:0;text-align:center;text-wrap:balance}
+h1 small{display:block;font-size:19px;font-weight:600;line-height:1.2;margin-top:2px}
+#go{font:800 26px/1.1 "Baloo 2","Trebuchet MS",sans-serif;color:#fff;background:var(--pink);border:0;border-radius:28px;min-height:76px;padding:10px 16px;width:100%;margin-bottom:6px;box-shadow:0 7px 0 #8d0d4b;cursor:pointer;touch-action:manipulation;transition:transform .1s,box-shadow .1s}
+#go:active:enabled{transform:translateY(5px);box-shadow:0 2px 0 #8d0d4b}
+#go:disabled{background:var(--teal);box-shadow:none;cursor:default}
+#go:focus-visible,.st:focus-visible,dialog button:focus-visible{outline:4px solid #7a3fd0;outline-offset:3px}
+#msg{margin:0;text-align:center}#msg:empty{display:none}
+#book{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px}
+#book li{text-align:center;font-size:14px;line-height:1.2}
+.st,.gap{width:56px;height:56px;border-radius:50%;margin:0 auto 2px;display:grid;place-items:center}
+.gap{border:3px dashed #b594e6;font-weight:800;font-size:22px;color:#6b3fa8}
+.st{border:4px solid #fff;box-shadow:0 2px 6px #3b156055;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.st svg{width:44px;height:44px;pointer-events:none}
+.new{animation:pop .7s cubic-bezier(.3,1.7,.5,1) 1.2s both}@keyframes pop{from{transform:scale(0) rotate(-50deg)}}
+dialog{border:0;border-radius:24px;padding:24px;background:#fff;color:var(--ink);max-width:min(340px,88vw);text-align:center}
+dialog::backdrop{background:#3b156099}dialog p{margin:0 0 16px;font-size:20px;font-weight:800}
+dialog button{font:800 17px "Baloo 2",sans-serif;min-height:48px;width:100%;border:0;border-radius:16px;margin-top:8px;background:#eadcff;color:var(--ink)}
+#undo{background:var(--pink);color:#fff}
+.fl{position:fixed;top:-20px;width:12px;height:12px;border-radius:3px;pointer-events:none;animation:fall 3s ease-in both}@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+</style>
+<section class="panel">
+<h1 id="count" aria-live="polite">Ski Days<small>Getting the hill ready…</small></h1>
+<button id="go" disabled>One moment…</button>
+<p id="msg" role="status"></p>
+<ul id="book" aria-label="Stickers"></ul>
+</section>
+</main>
+<dialog id="ask" aria-labelledby="askt"><p id="askt"></p><button id="keep">Keep it</button><button id="undo">Take it back</button></dialog>
+<script>
+{
+// The numbers: change these for a new season.
+const PASSES=725, PER_DAY=48+34, GOAL=Math.ceil(PASSES/PER_DAY);
+const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const eyes=(a,b,y)=>`<circle cx="${a}" cy="${y}" r="2.6" fill="#2b1040"/><circle cx="${b}" cy="${y}" r="2.6" fill="#2b1040"/>`;
+// id: [name, background, drawing on a 64 by 64 grid]
+const ART={
+fox:['Fox','#bdeee9',`<path d="M8 10L25 20H39L56 10L54 36L32 56L10 36Z" fill="#f2844b"/><path d="M10 36L27 38L32 56ZM54 36L37 38L32 56Z" fill="#fff"/>${eyes(23,41,32)}<circle cx="32" cy="53" r="4" fill="#2b1040"/>`],
+bunny:['Snow bunny','#ffc2dc',`<ellipse cx="23" cy="16" rx="6" ry="15" fill="#fff"/><ellipse cx="41" cy="16" rx="6" ry="15" fill="#fff"/><ellipse cx="23" cy="17" rx="2.5" ry="10" fill="#ff9cc4"/><ellipse cx="41" cy="17" rx="2.5" ry="10" fill="#ff9cc4"/><circle cx="32" cy="41" r="19" fill="#fff"/>${eyes(25,39,38)}<path d="M29 45h6l-3 4z" fill="#e0508f"/>`],
+penguin:['Penguin','#d9c6ff',`<ellipse cx="32" cy="34" rx="20" ry="25" fill="#43307c"/><ellipse cx="32" cy="40" rx="13" ry="18" fill="#fff"/><circle cx="25" cy="25" r="7" fill="#fff"/><circle cx="39" cy="25" r="7" fill="#fff"/>${eyes(26,38,25)}<path d="M27 30h10l-5 7z" fill="#ffae42"/><path d="M18 58h12M34 58h12" stroke="#ffae42" stroke-width="5" stroke-linecap="round"/>`],
+bear:['Polar bear','#8fdcd6',`<circle cx="15" cy="18" r="8" fill="#fff"/><circle cx="49" cy="18" r="8" fill="#fff"/><circle cx="32" cy="34" r="22" fill="#fff"/><ellipse cx="32" cy="42" rx="10" ry="8" fill="#eadcff"/>${eyes(23,41,31)}<ellipse cx="32" cy="38" rx="4.5" ry="3" fill="#2b1040"/>`],
+owl:['Snowy owl','#e3a9ef',`<path d="M12 12L24 16H40L52 12V38A20 20 0 0 1 12 38Z" fill="#fff"/><circle cx="23" cy="28" r="9" fill="#ffe39a"/><circle cx="41" cy="28" r="9" fill="#ffe39a"/><circle cx="23" cy="28" r="4.5" fill="#2b1040"/><circle cx="41" cy="28" r="4.5" fill="#2b1040"/><path d="M28 34h8l-4 8z" fill="#f2844b"/><path d="M24 48q3 3 6 0M34 48q3 3 6 0" stroke="#b594e6" stroke-width="2.5" fill="none"/>`],
+goggles:['Goggles','#ffd9e8',`<path d="M1 26h62v13H1z" fill="#0b7f7a"/><path d="M14 16H50Q58 16 58 26V38Q58 48 48 48H42Q36 48 32 41Q28 48 22 48H16Q6 48 6 38V26Q6 16 14 16Z" fill="#fff"/><path d="M15 21H49Q53 21 53 27V37Q53 43 47 43H43Q38 43 32 33Q26 43 21 43H17Q11 43 11 37V27Q11 21 15 21Z" fill="#8a4fe0"/><path d="M18 25h12l-9 13h-5z" fill="#fff" opacity=".45"/>`],
+mitten:['Mitten','#bdeee9',`<path d="M20 44V20Q20 7 32 7T45 20V44Z" fill="#e0367f"/><path d="M22 40Q8 38 9 28Q11 20 18 25L22 30Z" fill="#b81c62"/><path d="M17 43H48V56H17Z" fill="#fff"/><path d="M32 17v14M26 20l12 8M38 20l-12 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`],
+skis:['Skis','#d9c6ff',`<path d="M16 56L42 10Q46 4 50 7" fill="none" stroke="#cf1870" stroke-width="7" stroke-linecap="round"/><path d="M48 56L22 10Q18 4 14 7" fill="none" stroke="#0b7f7a" stroke-width="7" stroke-linecap="round"/><path d="M36 29l5-9M28 29l-5-9" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`],
+gondola:['Gondola','#ffc2dc',`<path d="M2 14L62 6" stroke="#3b1560" stroke-width="3"/><path d="M32 10V24" stroke="#3b1560" stroke-width="4"/><rect x="11" y="23" width="42" height="33" rx="10" fill="#14a39b"/><path d="M17 30h13v12H17zM34 30h13v12H34z" fill="#fff"/><path d="M11 47h42" stroke="#0b7f7a" stroke-width="3"/>`],
+peak:['Mountain','#ffb3d2',`<circle cx="47" cy="17" r="8" fill="#fff0c9"/><path d="M3 54L28 14Q31 10 34 14L61 54Z" fill="#8a5fd6"/><path d="M28 14Q31 10 34 14L44 29L36 27L31 35L25 27L18 30Z" fill="#fff"/>`],
+cocoa:['Hot chocolate','#c9f1ee',`<path d="M44 26h6q9 0 9 9t-9 9h-6" fill="none" stroke="#cf1870" stroke-width="5"/><path d="M9 21H47V44Q47 57 34 57H22Q9 57 9 44Z" fill="#e0367f"/><ellipse cx="28" cy="21" rx="19" ry="6" fill="#6b3524"/><rect x="17" y="14" width="10" height="8" rx="3" fill="#fff"/><rect x="29" y="15" width="10" height="8" rx="3" fill="#ffe3ef"/><path d="M22 9q-4-3 0-7M34 9q-4-3 0-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`],
+cookie:['Cookie','#d9c6ff',`<circle cx="32" cy="32" r="24" fill="#dc9a5b"/><circle cx="32" cy="30" r="21" fill="#efb679"/><g fill="#5a2b1c"><circle cx="24" cy="22" r="4"/><circle cx="40" cy="25" r="4"/><circle cx="31" cy="34" r="4"/><circle cx="20" cy="38" r="3.5"/><circle cx="42" cy="41" r="4"/></g>`],
+waffle:['Waffle','#ffc2dc',`<rect x="9" y="9" width="46" height="46" rx="10" fill="#e8a550"/><path d="M24 10V54M40 10V54M10 24H54M10 40H54" stroke="#bf762b" stroke-width="4"/><path d="M20 20Q32 12 44 20Q50 30 42 36V45Q38 50 36 43V38Q26 42 20 34Z" fill="#fff"/><circle cx="33" cy="26" r="6" fill="#e0367f"/>`],
+donut:['Donut','#8fdcd6',`<circle cx="32" cy="33" r="25" fill="#dc9a5b"/><path d="M32 10a22 22 0 0 1 21 26q-5 7-10 3q-5 10-12 5q-8 7-12 0q-7 2-9-7A22 22 0 0 1 32 10Z" fill="#ff7fb4"/><circle cx="32" cy="31" r="8" fill="#8fdcd6"/><path d="M19 23l4 3M42 19l-3 4M46 30l-5 1M20 35l4-2M31 15v5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`]
+};
+const skier=(c,p,h)=>`<ellipse cx="0" cy="3" rx="17" ry="3" fill="#b9a0dc" opacity=".6"/><path d="M-17 1H14Q19 1 20-3" stroke="#3b1560" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-4-17L5-9L-1 0" stroke="${p}" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M3-24L12-19L6-1" stroke="#3b1560" stroke-width="1.6" fill="none"/><path d="M-5-17L2-29" stroke="${c}" stroke-width="12" stroke-linecap="round"/><path d="M1-26L11-19" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="6" cy="-40" r="7.5" fill="#f3c19c"/><path d="M-2-39A8.5 8.5 0 0 1 14-43L6-41Z" fill="${h}" stroke="${h}" stroke-width="2" stroke-linejoin="round"/><path d="M6-41h8" stroke="#3b1560" stroke-width="4" stroke-linecap="round"/>`;
+const track=$('track'), LEN=track.getTotalLength(), START=34, at=n=>START+(LEN-START)*Math.min(n,GOAL)/GOAL;
+let days=[], shown=0, today='', loaded=false, busy=false, db=null, fresh='', held='', raf=0;
+
+const key=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const nice=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-CA',{month:'short',day:'numeric'})};
+const put=(id,html,l,s)=>{
+  const p=track.getPointAtLength(l),a=track.getPointAtLength(Math.max(0,l-3)),b=track.getPointAtLength(Math.min(LEN,l+3));
+  const f=b.x<a.x?-1:1, r=Math.max(-24,Math.min(24,Math.atan2(b.y-a.y,Math.abs(b.x-a.x))*57.3));
+  if(!$(id).innerHTML)$(id).innerHTML=html;
+  $(id).setAttribute('transform',`translate(${p.x} ${p.y}) scale(${f*s} ${s}) rotate(${r})`);
+};
+const place=n=>{
+  const l=at(n);
+  put('big',skier('#7a3fd0','#3f2a78','#14a39b'),l-32,.95);
+  put('small',skier('#ec3f8c','#0b7f7a','#8a4fe0'),l,.72);
+  let d='';for(let i=0;i<=l;i+=5){const p=track.getPointAtLength(i);d+=(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)}
+  $('done').setAttribute('d',d);
+};
+const slide=to=>{
+  cancelAnimationFrame(raf);const from=shown;shown=to;
+  if(calm||from===to)return place(to);
+  const t0=performance.now(),step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/1500)),e=k*k*(3-2*k);place(from+(to-from)*e);if(k<1)raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+};
+const party=()=>{if(!calm)for(let i=0;i<50;i++){const e=document.createElement('i');e.className='fl';e.style.cssText=`left:${Math.random()*100}%;background:${['#ec3f8c','#8a4fe0','#14a39b','#ffd45e'][i%4]};animation-delay:${Math.random()*1.6}s`;document.body.append(e);setTimeout(()=>e.remove(),5000)}};
+
+function draw(){
+  today=key();
+  const n=days.length,left=GOAL-n,inToday=days.some(d=>d.id===today);
+  const h=$('count'),s=document.createElement('small');
+  h.textContent=left>0?`${left} more ski ${left===1?'day':'days'}`:left===0?'We did it!':`${-left} free ski ${left===-1?'day':'days'}!`;
+  s.textContent=left>0?'until our passes are paid for':left===0?'Our passes are paid for. Every day now is free!':'Our passes are all paid for';
+  h.append(s);
+  $('go').disabled=busy||inToday;
+  $('go').textContent=busy?'Saving…':inToday?`Day ${days.findIndex(d=>d.id===today)+1} is done!`:'We skied today!';
+  let f='';for(let i=1;i<GOAL;i++){const p=track.getPointAtLength(at(i)),on=i<=n;f+=`<g transform="translate(${p.x} ${p.y-9})"><path d="M0 0V-25" stroke="#3b1560" stroke-width="2" stroke-linecap="round"/><path d="M0-26H19L15-19L19-12H0Z" fill="${on?'#0b7f7a':'#cf1870'}"/><text x="8" y="-15" fill="#fff">${i}</text></g>`}
+  $('flags').innerHTML=f;
+  slide(n);
+  let b='';for(let i=0;i<Math.max(GOAL,n);i++){const d=days[i],a=d&&(ART[d.sticker]||ART.peak);
+    b+=d?`<li><div class="st${d.id===fresh?' new':''}" tabindex="0" role="img" data-k="${d.id}" aria-label="Day ${i+1}, ${nice(d.id)}: ${a[0]}" style="background:${a[1]}"><svg viewBox="0 0 64 64">${a[2]}</svg></div>${i>=GOAL?'Free! ':''}${nice(d.id)}</li>`:`<li><div class="gap">${i+1}</div></li>`}
+  $('book').innerHTML=b;
+}
+const say=t=>$('msg').textContent=t;
+const surprise=()=>{ // no repeats until every sticker has been used
+  const all=Object.keys(ART),c=all.map(k=>days.filter(d=>d.sticker===k).length),m=Math.min(...c),p=all.filter((k,i)=>c[i]===m);
+  return p[Math.floor(Math.random()*p.length)];
+};
+$('go').addEventListener('click',async()=>{
+  const k=key();if(!loaded||busy||days.some(d=>d.id===k))return draw();
+  busy=true;say('');draw();
+  try{
+    const ref=db.doc('days/'+k),old=await ref.get();let sticker;
+    if(old.exists)sticker=old.data().sticker;else{sticker=surprise();await ref.set({sticker})}
+    fresh=k;
+    if(!days.some(d=>d.id===k))days=[...days,{id:k,sticker}].sort((a,b)=>a.id<b.id?-1:1);
+    busy=false;draw();if(days.length===GOAL)setTimeout(party,1300);
+    setTimeout(()=>{fresh=''},2200);
+  }catch(e){busy=false;draw();say('That didn’t save. Check your signal and press again.')}
+});
+
+// Hidden undo: hold a sticker (or press Delete on it).
+let timer=0;
+const ask=k=>{held=k;$('askt').textContent=`Take back ${nice(k)}?`;$('ask').showModal()};
+$('book').addEventListener('pointerdown',e=>{const s=e.target.closest('.st');clearTimeout(timer);if(s)timer=setTimeout(()=>ask(s.dataset.k),800)});
+for(const t of['pointerup','pointercancel','pointerleave'])$('book').addEventListener(t,()=>clearTimeout(timer));
+$('book').addEventListener('contextmenu',e=>e.preventDefault());
+$('book').addEventListener('keydown',e=>{const s=e.target.closest('.st');if(s&&(e.key==='Delete'||e.key==='Backspace'))ask(s.dataset.k)});
+$('keep').addEventListener('click',()=>$('ask').close());
+$('undo').addEventListener('click',async()=>{
+  $('ask').close();const k=held;
+  try{await db.doc('days/'+k).delete();days=days.filter(d=>d.id!==k);say('');draw()}catch(e){say('That didn’t save. Hold the sticker to try again.')}
+});
+
+// A page left open overnight wakes up ready for the new day.
+const wake=()=>{if(loaded&&!busy&&today!==key())draw()};
+document.addEventListener('visibilitychange',wake);setInterval(wake,30000);
+
+place(0);
+const fail=t=>{if(loaded)return;$('count').lastChild.textContent=t;$('go').textContent='Not ready yet'};
+(async()=>{
+  const slow=setTimeout(()=>fail('This is taking a while. Check your signal.'),10000);
+  db=window.claude?.use?await window.claude.use('db'):null;
+  if(!db){clearTimeout(slow);return fail('Sign in to Claude to see your ski days.')}
+  db.collection('days').onSnapshot(s=>{
+    if(!loaded&&s.metadata?.fromCache&&!s.docs.length)return;
+    clearTimeout(slow);
+    days=s.docs.filter(d=>/^\d{4}-\d\d-\d\d$/.test(d.id)).map(d=>({id:d.id,sticker:String(d.data().sticker)})).sort((a,b)=>a.id<b.id?-1:1);
+    loaded=true;if(!busy)draw();
+  },()=>{clearTimeout(slow);fail('The ski days didn’t load. Close this and open it again.')});
+})().catch(()=>fail('The ski days didn’t load. Close this and open it again.'));
+}
+</script>
+</body></html>
